@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>For My Lovelove 💖</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  font-family: Georgia, 'Segoe UI', serif;
+  background: radial-gradient(circle at top, #ffd1dc, #ff69b4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Petals and hearts */
+.falling {
+  position: absolute;
+  top: -20px;
+  pointer-events: none;
+  opacity: 0.95;
+}
+
+.petal {
+  background: rgba(255,0,0,0.95);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(45deg);
+  animation: fall 10s linear infinite;
+}
+
+.heart {
+  background: red;
+  clip-path: polygon(
+    50% 0%, 61% 11%, 68% 23%, 70% 35%, 61% 50%, 50% 62%, 39% 50%, 30% 35%, 32% 23%, 39% 11%
+  );
+  animation: fall 12s linear infinite, spin 4s linear infinite, pulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.4); }
+}
+
+/* Overlay */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,105,180,0.3);
+  z-index: 10;
+}
+
+.hidden { display: none; }
+
+/* Envelope */
+.envelope {
+  width: 300px;
+  height: 190px;
+  cursor: pointer;
+  animation: float 2.5s infinite ease-in-out, rotateEnvelope 3s infinite ease-in-out;
+  position: relative;
+}
+
+.env-body {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #fff0f5, #ffe4ec);
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+}
+
+.env-flap {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-left: 150px solid transparent;
+  border-right: 150px solid transparent;
+  border-bottom: 100px solid #ff9eb5;
+}
+
+.env-seal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  height: 48px;
+  background: radial-gradient(circle, #ff8fa3, #c9184a);
+  border-radius: 50%;
+  color: white;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* "Touch me" label */
+.touchMe {
+  position: absolute;
+  bottom: 15px;
+  width: 100%;
+  text-align: center;
+  font-family: 'Georgia', serif;
+  font-size: 18px;
+  color: #ff1e56;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+  animation: pulseTouch 1.5s ease-in-out infinite alternate, rotateTouch 3s infinite ease-in-out;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 1s ease;
+}
+
+@keyframes pulseTouch {
+  0% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+  50% { transform: scale(1.1) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+}
+
+@keyframes rotateTouch {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes rotateEnvelope {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(2deg); }
+}
+
+/* Envelope float */
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+/* Popup */
+.popup {
+  background: white;
+  padding: 36px 42px;
+  max-width: 520px;
+  text-align: center;
+  border-radius: 22px;
+  box-shadow: 0 22px 50px rgba(0,0,0,0.35);
+  animation: pop 0.6s ease;
+}
+
+/* Photos */
+.photos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.photo {
+  position: absolute;
+  width: 250px;
+  height: 250px;
+  border-radius: 18px;
+  object-fit: cover;
+  box-shadow: 0 18px 35px rgba(0,0,0,0.35);
+  opacity: 0;
+  transition: all 6.5s ease;
+}
+
+@keyframes slowFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.photo.resting {
+  animation: slowFloat 6s ease-in-out infinite;
+}
+
+/* Final Message */
+#finalMessage {
+  position: absolute;
+  background: white;
+  padding: 50px 55px;
+  border-radius: 30px;
+  max-width: 700px;
+  text-align: center;
+  box-shadow: 0 30px 65px rgba(0,0,0,0.4);
+  opacity: 0;
+  transform: translateY(0) scale(0.9);
+  transition: opacity 1.5s ease, transform 1.5s ease;
+}
+
+#finalMessage.show {
+  opacity: 1;
+  transform: translateY(-8px) scale(1);
+  animation: gentleFloat 3s ease-in-out infinite;
+}
+
+#finalMessage.fadeOut {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+#finalMessage span {
+  display: block;
+  opacity: 0;
+  animation: fadeInLine 1.2s ease forwards;
+}
+
+#finalMessage span:nth-child(1) { animation-delay: 0.5s; }
+#finalMessage span:nth-child(2) { animation-delay: 2s; }
+#finalMessage span:nth-child(3) { animation-delay: 3.5s; }
+#finalMessage span:nth-child(4) { animation-delay: 5s; }
+#finalMessage span:nth-child(5) { animation-delay: 6.5s; }
+#finalMessage span:nth-child(6) { animation-delay: 8s; }
+#finalMessage span:nth-child(7) { animation-delay: 9.5s; }
+#finalMessage span:nth-child(8) { animation-delay: 11s; font-size: 28px; }
+
+@keyframes fadeInLine {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Floating Letter */
+#letterStep {
+  background: rgba(255,105,180,0.45);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 1.5s ease, transform 1.5s ease;
+}
+
+#letterStep.show {
+  opacity: 1;
+  transform: scale(1);
+  animation: gentleFloat 2.5s ease-in-out infinite;
+}
+
+.letter {
+  width: 440px;
+  padding: 42px 36px;
+  background: linear-gradient(135deg, #fff, #fff0f5);
+  border-radius: 22px;
+  box-shadow:
+    0 0 25px rgba(255,182,193,0.6),
+    0 25px 50px rgba(0,0,0,0.35);
+  text-align: center;
+}
+
+.letter p {
+  margin: 0;
+  color: #555;
+  font-style: italic;
+  font-size: 22px;
+}
+
+/* Big Kiss Explosion */
+.kissBig {
+  position: absolute;
+  font-size: 80px;
+  opacity: 0;
+  pointer-events: none;
+  animation: kissBigFloat 3s ease-out forwards;
+}
+
+@keyframes kissBigFloat {
+  0% { transform: translateY(0) scale(0.8); opacity: 1; }
+  50% { transform: translateY(-100px) scale(1.2); opacity: 0.8; }
+  100% { transform: translateY(-200px) scale(1.5); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgm" src="naalala-ka.mp3" loop autoplay></audio>
+
+<div id="petals"></div>
+
+<div id="step1" class="overlay">
+  <div class="envelope" onclick="openEnvelope()">
+    <div class="env-flap"></div>
+    <div class="env-body"></div>
+    <div class="env-seal">❤</div>
+    <div id="touchMe" class="touchMe">Touch me 💌</div>
+  </div>
+</div>
+
+<div id="message1" class="overlay hidden">
+  <div class="popup">
+    <h2>Hi Lovelove 💕</h2>
+    <p>Happy Valentine's Day to you.</p>
+  </div>
+</div>
+
+<div id="photos" class="photos hidden">
+  <img src="photo1.jpg" class="photo">
+  <img src="photo2.jpg" class="photo">
+  <img src="photo3.jpg" class="photo">
+  <img src="photo4.jpg" class="photo">
+  <img src="photo5.jpg" class="photo">
+  <img src="photo6.jpg" class="photo">
+</div>
+
+<!-- Final message -->
+<div id="finalMessage" class="hidden">
+  <p>
+    <span>Hi Lovelove, happy Valentine's Day 💖</span>
+    <span>I know we're going through stressful times, but we'll get past this.</span>
+    <span>lagi mong tatandaan na nandito lang ako palagi.</span>
+    <span>If you are stress, just rant on me and i will listen.</span>
+    <span>If you miss me, just call me.</span>
+    <span>mahal na mahal kita Dungngo.</span>
+    <span>Happy Valentines ulit 💖.</span>
+    <span><strong>ILOVEYOUSOMUCHHHHH!</strong></span>
+  </p>
+</div>
+
+<!-- First letter -->
+<div id="letterStep" class="overlay hidden">
+  <div class="letter">
+    <p>This song is for you.<br>Hope you enjoy it 🎶</p>
+  </div>
+</div>
+
+<script>
+const bgm = document.getElementById('bgm');
+const step1 = document.getElementById('step1');
+const message1 = document.getElementById('message1');
+const photos = document.getElementById('photos');
+const finalMessage = document.getElementById('finalMessage');
+const letterStep = document.getElementById('letterStep');
+const petals = document.getElementById('petals');
+
+function openEnvelope() {
+  bgm.play();
+
+  // Fade out "Touch me" label
+  const touchMe = document.getElementById('touchMe');
+  touchMe.style.opacity = '0';
+
+  // Smooth envelope hiding
+  step1.classList.add('hidden');
+
+  setTimeout(() => {
+    message1.classList.remove('hidden');
+    setTimeout(() => {
+      message1.classList.add('hidden');
+      showPhotos();
+    }, 3000);
+  }, 800);
+}
+
+function showPhotos() {
+  photos.classList.remove('hidden');
+  const imgs = document.querySelectorAll('.photo');
+
+  const start = [
+    { top:'-300px', left:'10%' },
+    { top:'-300px', right:'10%' },
+    { bottom:'-300px', left:'12%' },
+    { bottom:'-300px', right:'12%' },
+    { top:'-300px', left:'50%', transform:'translateX(-50%)' },
+    { bottom:'-300px', left:'50%', transform:'translateX(-50%)' }
+  ];
+
+  const end = [
+    { top:'10%', left:'10%' },
+    { top:'10%', right:'10%' },
+    { bottom:'5%', left:'10%' },
+    { bottom:'5%', right:'10%' },
+    { top:'5%', left:'42%', transform:'translateX(-50%)' },
+    { bottom:'5%', left:'42%', transform:'translateX(-50%)' }
+  ];
+
+  imgs.forEach((img, i) => {
+    Object.assign(img.style, start[i]);
+    img.style.opacity = '0';
+
+    setTimeout(() => {
+      requestAnimationFrame(() => {
+        img.style.opacity = '1';
+        Object.assign(img.style, end[i]);
+        img.classList.add('resting');
+      });
+
+      if (i === imgs.length - 1) {
+        setTimeout(() => {
+          finalMessage.classList.remove('hidden');
+          finalMessage.classList.add('show');
+
+          // Show big kisses after the last span (11s)
+          setTimeout(() => {
+            function showBigKisses() {
+              for (let i=0; i<50; i++) { // 50 big kisses
+                const kiss = document.createElement('div');
+                kiss.className = 'kissBig';
+                kiss.innerText = '💋';
+                kiss.style.left = Math.random() * window.innerWidth + 'px';
+                kiss.style.top = Math.random() * window.innerHeight + 'px';
+                document.body.appendChild(kiss);
+                setTimeout(() => kiss.remove(), 3000);
+              }
+            }
+            let bigKissInterval = setInterval(showBigKisses, 300);
+            setTimeout(() => clearInterval(bigKissInterval), 2000);
+          }, 11000);
+
+          // Fade out final message after 5s visible
+          setTimeout(() => {
+            finalMessage.classList.add('fadeOut');
+            setTimeout(() => {
+              finalMessage.classList.remove('show','fadeOut');
+              finalMessage.classList.add('hidden');
+
+              // Show letter step
+              letterStep.classList.remove('hidden');
+              letterStep.classList.add('show');
+            }, 1000);
+          }, 11000 + 5000);
+        }, 5500);
+      }
+    }, i * 350);
+  });
+}
+
+// Petals and hearts generator
+setInterval(() => {
+  const petal = document.createElement('div');
+  petal.className = 'falling petal';
+  petal.style.left = Math.random() * 100 + 'vw';
+  const size = 25 + Math.random()*10;
+  petal.style.width = size + 'px';
+  petal.style.height = size + 'px';
+  petal.style.animationDuration = (7 + Math.random() * 5) + 's';
+  petals.appendChild(petal);
+  setTimeout(() => petal.remove(), 12000);
+
+  const heart = document.createElement('div');
+  heart.className = 'falling heart';
+  heart.style.left = Math.random() * 100 + 'vw';
+  const hsize = 25 + Math.random()*10;
+  heart.style.width = hsize + 'px';
+  heart.style.height = hsize;
+  heart.style.animationDuration = (8 + Math.random()*6) + 's';
+  petals.appendChild(heart);
+  setTimeout(() => heart.remove(), 14000);
+}, 300);
+</script>
+
+</body>
+</html>
